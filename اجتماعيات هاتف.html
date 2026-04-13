@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BEM ELITE ARENA | DR.CHOUIDIRA MOHAMED</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --royal-black: #0a0a0a;
+            --glow: 0 0 20px rgba(212, 175, 55, 0.5);
+            --card-bg: #1a1a1a;
+        }
+
+        body {
+            background: var(--royal-black);
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .amiri { font-family: 'Amiri', serif; }
+
+        /* رقعة اللعب الرئيسية - ترتيب عمودي للهاتف */
+        #main-hub {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 30px 15px 120px 15px;
+            box-sizing: border-box;
+        }
+
+        .yugi-card {
+            width: 95%;
+            max-width: 400px;
+            height: 150px; /* أبعاد أنيقة للهاتف */
+            cursor: pointer;
+            transition: 0.4s;
+            perspective: 1000px;
+            flex-shrink: 0;
+        }
+
+        .yugi-card:hover {
+            transform: scale(1.02);
+            filter: drop-shadow(0 0 10px var(--gold));
+        }
+
+        .card-inner {
+            display: flex; /* ترتيب المحتوى داخلياً (صورة بجانب نص) */
+            background: var(--card-bg);
+            height: 100%;
+            border-radius: 12px;
+            border: 2px solid var(--gold);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-photo {
+            width: 35%;
+            height: 100%;
+            object-fit: cover;
+            border-left: 2px solid var(--gold);
+        }
+
+        .card-content {
+            width: 65%;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: right;
+        }
+
+        .card-content h2 { font-size: 1.2rem; color: var(--gold); margin: 0 0 5px 0; }
+        .card-content p { font-size: 0.85rem; opacity: 0.8; margin: 0; }
+
+        /* حلبة الأسئلة والقوائم المنبثقة */
+        .full-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.98);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .active-card {
+            background: #111;
+            width: 95%;
+            max-width: 600px;
+            border: 3px solid var(--gold);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--glow);
+            text-align: center;
+            position: relative;
+        }
+
+        /* شبكة الأيقونات للمشكلات */
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .problem-icon {
+            background: #1a1a1a;
+            border: 1px solid var(--gold);
+            padding: 15px 5px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .problem-icon span { font-size: 2rem; margin-bottom: 8px; }
+        .problem-icon:hover { background: var(--gold); color: black; }
+
+        /* عداد ضربات الجزاء */
+        .penalty-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 15px;
+            max-width: 95%;
+        }
+        .ball {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #333;
+            border: 1px solid var(--gold);
+        }
+        .ball.goal { background: #27ae60; box-shadow: 0 0 8px #27ae60; }
+        .ball.miss { background: #c0392b; box-shadow: 0 0 8px #c0392b; }
+
+        .opt-btn {
+            display: block;
+            width: 100%;
+            background: transparent;
+            color: white;
+            border: 1px solid var(--gold);
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            font-size: 1rem;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .opt-btn:hover { background: var(--gold); color: black; }
+
+        .write-input {
+            width: 100%;
+            padding: 12px;
+            background: #222;
+            border: 1px solid var(--gold);
+            color: white;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        .confirm-btn {
+            background: var(--gold);
+            color: black;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1rem;
+        }
+
+        /* شريط الأخبار السفلي */
+        .royal-footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: black;
+            border-top: 2px solid var(--gold);
+            padding: 8px 0;
+            overflow: hidden;
+            z-index: 900;
+        }
+        .ticker { display: inline-block; white-space: nowrap; animation: slide 25s linear infinite; }
+        .gold-text { color: var(--gold); font-weight: bold; font-size: 0.9rem; }
+        @keyframes slide { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+
+        .back-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--gold);
+            color: black;
+            border: none;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 5px;
+            z-index: 1001;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <main id="main-hub">
+        <div class="yugi-card" onclick="startDuel('history', 20)">
+            <div class="card-inner">
+                <img src="https://images.unsplash.com/photo-1572375992501-4b0892d50c69?w=500" class="card-photo">
+                <div class="card-content"><h2 class="amiri">تحدي التاريخ</h2><p>20 سؤالاً عشوائياً</p></div>
+            </div>
+        </div>
+
+        <div class="yugi-card" onclick="startDuel('geo', 20)">
+            <div class="card-inner">
+                <img src="https://images.unsplash.com/photo-1521295121783-8a321d551ad2?w=500" class="card-photo">
+                <div class="card-content"><h2 class="amiri">تحدي الجغرافيا</h2><p>20 سؤالاً عشوائياً</p></div>
+            </div>
+        </div>
+
+        <div class="yugi-card" onclick="startDuel('all', 100)">
+            <div class="card-inner">
+                <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=500" class="card-photo">
+                <div class="card-content"><h2 class="amiri">TEST BEM</h2><p>100 سؤال مصيري</p></div>
+            </div>
+        </div>
+
+        <div class="yugi-card" onclick="openStrategyMenu()">
+            <div class="card-inner">
+                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=500" class="card-photo">
+                <div class="card-content"><h2 class="amiri">استراتيجية النجاح</h2><p>حلول المشكلات</p></div>
+            </div>
+        </div>
+    </main>
+
+    <section id="strategy-overlay" class="full-overlay hidden">
+        <button class="back-btn amiri" onclick="closeStrategy()"> عودة</button>
+        <div class="active-card" id="strategy-card-box"></div>
+    </section>
+
+    <section id="arena-overlay" class="full-overlay hidden">
+        <button class="back-btn amiri" onclick="closeArena()"> انسحاب</button>
+        <div id="penalty-bar" class="penalty-bar"></div>
+        <div class="active-card">
+            <span id="q-counter" style="color:var(--gold); font-weight:bold"></span>
+            <h3 id="q-text" class="amiri" style="font-size: 1.3rem; margin: 15px 0;"></h3>
+            <div id="answer-area"></div>
+        </div>
+    </section>
+
+    <footer class="royal-footer">
+        <div class="ticker">
+            <span class="gold-text">DESIGNED BY DR.CHOUIDIRA MOHAMED • لقد ساهمت في شراء سيارة الإسعاف 🚑 • DESIGNED BY DR.CHOUIDIRA MOHAMED</span>
+        </div>
+    </footer>
+
+    <script>
+        const BEM_DATABASE = [
+            // مادة التاريخ (50 سؤال)
+            { type: 'write', subj: 'history', q: "من هو مؤسس المنظمة الخاصة OS عام 1947؟", a: "محمد بلوزداد" },
+            { type: 'choice', subj: 'history', q: "ما هو تاريخ تأسيس جمعية العلماء المسلمين الجزائريين؟", o: ["05 ماي 1931", "11 مارس 1937", "02 مارس 1945"], a: 0 },
+            { type: 'write', subj: 'history', q: "ما هو الحزب الذي أسسه مصالي الحاج في 11 مارس 1937؟", a: "حزب الشعب الجزائري" },
+            { type: 'choice', subj: 'history', q: "متى وقعت مجازر 8 ماي الرهيبة؟", o: ["1940", "1945", "1950"], a: 1 },
+            { type: 'write', subj: 'history', q: "ما هو تاريخ تأسيس اللجنة الثورية للوحدة والعمل؟", a: "23 مارس 1954" },
+            { type: 'choice', subj: 'history', q: "ما هي المدينة التي احتضنت اجتماع الـ 22؟", o: ["الجزائر العاصمة", "قسنطينة", "وهران"], a: 0 },
+            { type: 'write', subj: 'history', q: "من هو واضع مشروع قسنطينة الإغرائي 1958؟", a: "شارل ديغول" },
+            { type: 'choice', subj: 'history', q: "ما هو التاريخ المعلمي لهجومات الشمال القسنطيني؟", o: ["20 أوت 1955", "20 أوت 1956", "24 فيفري 1956"], a: 0 },
+            { type: 'write', subj: 'history', q: "أين انعقد مؤتمر الصومام التاريخي؟", a: "وادي الصومام ببجاية" },
+            { type: 'choice', subj: 'history', q: "متى تم التوقيع على اتفاقيات إيفيان الثانية؟", o: ["18 مارس 1962", "19 مارس 1962", "05 جويلية 1962"], a: 0 },
+            { type: 'write', subj: 'history', q: "من هو قائد المنطقة الأولى (الأوراس) عند اندلاع الثورة؟", a: "مصطفى بن بولعيد" },
+            { type: 'write', subj: 'history', q: "من هو قائد المنطقة الثانية (الشمال القسنطيني)؟", a: "ديدوش مراد" },
+            { type: 'write', subj: 'history', q: "من هو قائد المنطقة الثالثة (القبائل)؟", a: "كريم بلقاسم" },
+            { type: 'write', subj: 'history', q: "من هو قائد المنطقة الرابعة (العاصمة وضواحيها)؟", a: "رابح بيطاط" },
+            { type: 'write', subj: 'history', q: "من هو قائد المنطقة الخامسة (الوهراني)؟", a: "العربي بن مهيدي" },
+            { type: 'choice', subj: 'history', q: "ما هو تاريخ تأسيس الحكومة المؤقتة للجمهورية الجزائرية؟", o: ["19 سبتمبر 1958", "20 أوت 1956", "01 نوفمبر 1954"], a: 0 },
+            { type: 'write', subj: 'history', q: "من هو أول رئيس للحكومة الجزائرية المؤقتة؟", a: "فرحات عباس" },
+            { type: 'write', subj: 'history', q: "ما هو الاسم الذي أطلق على جماعة الـ 06 بعد تأسيس جبهة التحرير؟", a: "لجنة التنسيق والتنفيذ" },
+            { type: 'choice', subj: 'history', q: "ما هو تاريخ مظاهرات المهاجرين الجزائريين بباريس؟", o: ["17 أكتوبر 1961", "11 ديسمبر 1960", "08 ماي 1945"], a: 0 },
+            { type: 'write', subj: 'history', q: "ما هو الرد العسكري الفرنسي على الثورة الذي تمثل في عزل الجزائر عن تونس والمغرب؟", a: "خطي شال وموريس" },
+            { type: 'choice', subj: 'history', q: "متى تم تأسيس حركة انتصار الحريات الديمقراطية MTLD؟", o: ["1946", "1947", "1937"], a: 0 },
+            { type: 'write', subj: 'history', q: "ما هو الاسم الذي أطلق على مشروع تقسيم الجزائر وفصل الصحراء؟", a: "فصل الصحراء عن الشمال" },
+            { type: 'write', subj: 'history', q: "ما هي المنظمة الارهابية الفرنسية التي حاولت عرقلة الاستقلال؟", a: "منظمة الجيش السري OAS" },
+            { type: 'choice', subj: 'history', q: "ما هو تاريخ عيد النصر (وقف إطلاق النار)؟", o: ["19 مارس 1962", "05 جويلية 1962", "20 أوت 1955"], a: 0 },
+            { type: 'write', subj: 'history', q: "ما هو الحزب الذي أسسه فرحات عباس عام 1946؟", a: "الاتحاد الديمقراطي للبيان الجزائري" },
+            { type: 'write', subj: 'history', q: "من هو صاحب نداء 'حي على الفلاح' في الحركة الوطنية؟", a: "عبد الحميد بن باديس" },
+            { type: 'choice', subj: 'history', q: "متى كانت مقاومة الأمير عبد القادر؟", o: ["1832-1847", "1871-1872", "1830-1848"], a: 0 },
+            { type: 'write', subj: 'history', q: "ما هي المعاهدة التي وقعها الأمير عبد القادر مع دي ميشال عام 1834؟", a: "معاهدة دي ميشال" },
+            { type: 'write', subj: 'history', q: "ما هي المعاهدة التي وقعها الأمير عبد القادر عام 1837؟", a: "معاهدة التافنة" },
+            { type: 'choice', subj: 'history', q: "متى اندلعت مقاومة المقراني والشيخ الحداد؟", o: ["1871", "1881", "1916"], a: 0 },
+            { type: 'write', subj: 'history', q: "ما هو الاتجاه الذي كان يطالب بالاستقلال التام؟", a: "الاتجاه الاستقلالي" },
+            { type: 'write', subj: 'history', q: "ما هو الاتجاه الذي كان يطالب بالمساواة مع الفرنسيين؟", a: "الاتجاه الليبرالي الإدماجي" },
+            { type: 'write', subj: 'history', q: "ما هو الاتجاه الذي كان يطالب بإصلاح المجتمع والدفاع عن العقيدة؟", a: "الاتجاه الإصلاحي" },
+            { type: 'write', subj: 'history', q: "ما هو الاتجاه الذي كان يطالب بتحسين ظروف العمال والعدالة الاجتماعية؟", a: "الاتجاه العالمي الشيوعي" },
+            { type: 'choice', subj: 'history', q: "متى تأسس نجم شمال إفريقيا؟", o: ["1926", "1931", "1946"], a: 0 },
+            { type: 'write', subj: 'history', q: "ما هو القرار الذي اتخذه حزب الشعب الجزائري عام 1943؟", a: "بيان الشعب الجزائري" },
+            { type: 'choice', subj: 'history', q: "متى كانت مظاهرات 11 ديسمبر؟", o: ["1960", "1961", "1958"], a: 0 },
+            { type: 'write', subj: 'history', q: "ما هي عاصمة المقاومة في عهد الحاج أحمد باي؟", a: "قسنطينة" },
+            { type: 'write', subj: 'history', q: "من هو بطل مقاومة الأوراس عام 1916؟", a: "محمد بن لويزة" },
+            { type: 'write', subj: 'history', q: "ما هو أسلوب المقاومة الذي اعتمده الشعب من 1919 إلى 1954؟", a: "المقاومة السياسية" },
+            { type: 'write', subj: 'history', q: "ما هي المجلة التي أصدرتها جمعية العلماء المسلمين؟", a: "الشهاب" },
+            { type: 'write', subj: 'history', q: "من هو القائد العام لجيش التحرير الوطني؟", a: "هواري بومدين" },
+            { type: 'write', subj: 'history', q: "ما هو الاسم البرمجي لعملية اندلاع الثورة؟", a: "ليلة أول نوفمبر" },
+            { type: 'write', subj: 'history', q: "ما هو أول سلاح استخدمه الشعب الجزائري ضد الاستعمار؟", a: "المقاومة الشعبية المسلحة" },
+            { type: 'write', subj: 'history', q: "ما هو المصطلح الذي يطلق على الجزائريين الذين جندوا إجبارياً في جيش فرنسا؟", a: "التجنيد الإجباري" },
+            { type: 'write', subj: 'history', q: "ما هي المنظمة التي فجرت الثورة؟", a: "جبهة التحرير الوطني" },
+            { type: 'write', subj: 'history', q: "ما هي الوثيقة التاريخية الأولى للثورة؟", a: "بيان أول نوفمبر" },
+            { type: 'write', subj: 'history', q: "ما هو المشروع الذي جاء به سوستيل عام 1955؟", a: "مشروع سوستيل الإصلاحي" },
+            { type: 'write', subj: 'history', q: "ما هو الجهاز الذي كان يمثل البرلمان في الثورة؟", a: "المجلس الوطني للثورة الجزائرية" },
+            { type: 'write', subj: 'history', q: "ما هو المبدأ الذي أقره مؤتمر الصومام بخصوص القيادة؟", a: "القيادة الجماعية" },
+
+            // مادة الجغرافيا (30 سؤال)
+            { type: 'write', subj: 'geo', q: "ما هو المصطلح الجغرافي الذي يعني 'حق الأجيال القادمة في الموارد'؟", a: "التنمية المستدامة" },
+            { type: 'write', subj: 'geo', q: "ما هي أعلى قمة جبلية في الجزائر؟", a: "قمة تاهات أتاكور" },
+            { type: 'choice', subj: 'geo', q: "ما هي مساحة الجزائر الكلية؟", o: ["2.381.741 كلم²", "1.200.000 كلم²", "3.000.000 كلم²"], a: 0 },
+            { type: 'write', subj: 'geo', q: "ما هو المصطلح الذي يعني الانجراف المفاجئ للتربة بفعل الأمطار؟", a: "الفيضانات" },
+            { type: 'choice', subj: 'geo', q: "كم تبلغ نسبة الأراضي الصالحة للزراعة في الجزائر؟", o: ["3.4 %", "10 %", "15 %"], a: 0 },
+            { type: 'write', subj: 'geo', q: "ما هو الجبل الذي يعتبر أعلى قمة في الأطلس التلي؟", a: "للا خديجة" },
+            { type: 'choice', subj: 'geo', q: "ما هو أطول واد في الجزائر؟", o: ["وادي الشلف", "وادي الصومام", "وادي ميزاب"], a: 0 },
+            { type: 'write', subj: 'geo', q: "ما هي الظاهرة التي تهدد الأراضي الزراعية في الجنوب والسهوب؟", a: "التصحر" },
+            { type: 'write', subj: 'geo', q: "ما هو المشروع الضخم الذي أنجزته الجزائر للحد من زحف الرمال؟", a: "السد الأخضر" },
+            { type: 'choice', subj: 'geo', q: "ما هو المناخ السائد في شمال الجزائر؟", o: ["مناخ البحر المتوسط", "المناخ القاري", "المناخ الصحراوي"], a: 0 },
+            { type: 'write', subj: 'geo', q: "ما هي السلسلة الجبلية التي تقع في شمال الجزائر؟", a: "الأطلس التلي" },
+            { type: 'write', subj: 'geo', q: "ما هي السلسلة الجبلية التي تفصل بين الشمال والصحراء؟", a: "الأطلس الصحراوي" },
+            { type: 'write', subj: 'geo', q: "ما هو أقصى امتداد للجزائر من الشمال إلى الجنوب (بالكلم)؟", a: "1977 كلم" },
+            { type: 'write', subj: 'geo', q: "ما هو المصطلح الذي يطلق على الأودية التي تجف صيفاً وتجري شتاءً؟", a: "الأودية التلية" },
+            { type: 'write', subj: 'geo', q: "ما هي المعادن التي تتركز في منجم الونزة وبوخضرة؟", a: "الحديد" },
+            { type: 'write', subj: 'geo', q: "ما هي المادة الطاقوية التي تعتبر الركيزة الأساسية للاقتصاد الجزائري؟", a: "البترول والغاز الطبيعي" },
+            { type: 'write', subj: 'geo', q: "ما هو المصطلح الذي يعني الانتقال من الريف إلى المدينة؟", a: "النزوح الريفي" },
+            { type: 'write', subj: 'geo', q: "ما هي المنطقة التي تتميز بأكبر كثافة سكانية في الجزائر؟", a: "المنطقة التلية (الشمالية)" },
+            { type: 'write', subj: 'geo', q: "ما هي المحاصيل التي تسمى 'الزراعة النقدية' في الجزائر؟", a: "الكروم والحمضيات" },
+            { type: 'write', subj: 'geo', q: "ما هو الميناء الرئيسي لتصدير المحروقات في غرب الجزائر؟", a: "ميناء أرزيو" },
+            { type: 'write', subj: 'geo', q: "ما هو المصطلح الذي يعني الفارق بين الولادات والوفيات؟", a: "الزيادة الطبيعية" },
+            { type: 'write', subj: 'geo', q: "ما هي الولاية التي تعتبر قطباً صناعياً للمحروقات في الصحراء؟", a: "ورقلة (حاسي مسعود)" },
+            { type: 'write', subj: 'geo', q: "ما هي الهضاب التي تقع بين التل والأطلس الصحراوي؟", a: "الهضاب العليا" },
+            { type: 'write', subj: 'geo', q: "ما هو المصطلح الجغرافي للغطاء النباتي في المناخ المتوسطي؟", a: "الغابات والأحراش" },
+            { type: 'write', subj: 'geo', q: "ما هي المشكلة التي تواجه المدن الكبرى بسبب الانفجار السكاني؟", a: "أزمة السكن" },
+            { type: 'write', subj: 'geo', q: "ما هو المصطلح الذي يعني إقامة المصانع وتحويل المواد الخام؟", a: "التصنيع" },
+            { type: 'write', subj: 'geo', q: "ما هو المورد المائي غير التقليدي الذي بدأت الجزائر في استخدامه؟", a: "تحلية مياه البحر" },
+            { type: 'write', subj: 'geo', q: "ما هي التربة السائدة في شمال الجزائر؟", a: "التربة الفيضية" },
+            { type: 'write', subj: 'geo', q: "ما هو المناخ الذي يتميز بمدى حراري واسع وقلة الأمطار؟", a: "المناخ القاري" },
+            { type: 'write', subj: 'geo', q: "ما هي الجبال التي تحتوي على غابات الأرز والفلين؟", a: "جبال جرجرة والبابور" },
+
+            // مادة التربية المدنية (20 سؤال)
+            { type: 'write', subj: 'civic', q: "ما هي السلطة التي تسهر على تنفيذ القوانين؟", a: "السلطة التنفيذية" },
+            { type: 'write', subj: 'civic', q: "ما هي السلطة التي تشرع القوانين؟", a: "السلطة التشريعية" },
+            { type: 'write', subj: 'civic', q: "ما هي السلطة التي تفصل في المنازعات؟", a: "السلطة القضائية" },
+            { type: 'write', subj: 'civic', q: "ما هو أعلى قانون في الدولة؟", a: "الدستور" },
+            { type: 'write', subj: 'civic', q: "ما هي المؤسسة التي تمثل السلطة التشريعية في الجزائر؟", a: "البرلمان" },
+            { type: 'write', subj: 'civic', q: "ما هو المصطلح الذي يعني حل الخلافات ودياً خارج المحاكم؟", a: "الصلح والوساطة" },
+            { type: 'write', subj: 'civic', q: "ما هي الهيئة الدولية التي تدافع عن حقوق الإنسان؟", a: "الأمم المتحدة" },
+            { type: 'write', subj: 'civic', q: "ما هو المصطلح الذي يعني احترام رأي الآخرين والعيش معاً؟", a: "التسامح" },
+            { type: 'write', subj: 'civic', q: "ما هي الوثيقة التي تثبت جنسية الشخص؟", a: "شهادة الجنسية" },
+            { type: 'write', subj: 'civic', q: "ما هو المصطلح الذي يعني المشاركة في الانتخابات واختيار الحكام؟", a: "الديمقراطية" },
+            { type: 'write', subj: 'civic', q: "ما هي المحكمة التي تعتبر قمة الهرم القضائي؟", a: "المحكمة العليا" },
+            { type: 'write', subj: 'civic', q: "ما هي الهيئة التي تنظر في قضايا الإدارة؟", a: "مجلس الدولة" },
+            { type: 'write', subj: 'civic', q: "ما هو المصطلح الذي يعني حماية الأطفال من الاستغلال؟", a: "حقوق الطفل" },
+            { type: 'write', subj: 'civic', q: "ما هي المنظمة التي تعنى باللاجئين؟", a: "المفوضية السامية للاجئين" },
+            { type: 'write', subj: 'civic', q: "ما هي النقابة؟", a: "تنظيم يدافع عن حقوق العمال" },
+            { type: 'write', subj: 'civic', q: "ما هو الحزب السياسي؟", a: "تنظيم يسعى للوصول إلى السلطة" },
+            { type: 'write', subj: 'civic', q: "ما هو المصطلح الذي يعني خرق القانون والقيام بفعل يعاقب عليه؟", a: "الجريمة" },
+            { type: 'write', subj: 'civic', q: "ما هو الجهاز الذي يراقب صحة القوانين وموافقتها للدستور؟", a: "المحكمة الدستورية" },
+            { type: 'write', subj: 'civic', q: "ما هو الهلال الأحمر الجزائري؟", a: "جمعية إغاثية إنسانية تطوعية" },
+            { type: 'write', subj: 'civic', q: "ما هو مصطلح 'المجتمع المدني'؟", a: "الجمعيات والمنظمات غير الحكومية" }
+        ];
+
+        const PROBLEM_SOLUTIONS = {
+            memory: "استخدم تقنية 'التكرار المتباعد'. المعلومة التي تنساها، راجعها بعد 10 دقائق، ثم ساعة، ثم يوم.",
+            time: "تقنية 'البومودورو'. ادرس لمدة 25 دقيقة بتركيز تام، ثم خذ 5 دقائق راحة بعيداً عن الشاشات.",
+            fear: "تذكر أنك تدربت هنا على 100 سؤال مصيري! تنفس بعمق وتخيل لحظة النجاح.",
+            lazy: "عد تنازلياً 5-4-3-2-1 وانهض فوراً. لا تنتظر المزاج المناسب.",
+            value: "النجاح في BEM هو مفتاحك لاختيار تخصصك المفضل. أنت تبني شخصية 'النخبة'."
+        };
+
+        let currentSet = [];
+        let index = 0;
+        let score = 0;
+
+        function openStrategyMenu() {
+            resetStrategyUI();
+            document.getElementById('strategy-overlay').classList.remove('hidden');
+        }
+
+        function resetStrategyUI() {
+            const cardBox = document.getElementById('strategy-card-box');
+            cardBox.innerHTML = `
+                <h2 class="amiri" style="color:var(--gold); margin-bottom:20px;">ما هي العقبة اليوم؟</h2>
+                <div class="icon-grid">
+                    <div class="problem-icon" onclick="giveAdvice('memory')"><span>🧠</span>ضعف الحفظ</div>
+                    <div class="problem-icon" onclick="giveAdvice('time')"><span>⏰</span>الوقت</div>
+                    <div class="problem-icon" onclick="giveAdvice('fear')"><span>😨</span>الخوف</div>
+                    <div class="problem-icon" onclick="giveAdvice('lazy')"><span>🛌</span>الكسل</div>
+                </div>
+            `;
+        }
+
+        function giveAdvice(key) {
+            const cardBox = document.getElementById('strategy-card-box');
+            cardBox.innerHTML = `
+                <h2 class="amiri" style="color:var(--gold);">هندسة الوصول</h2>
+                <div style="margin: 20px 0; font-size: 1.1rem; line-height: 1.6;">${PROBLEM_SOLUTIONS[key]}</div>
+                <button class="confirm-btn" onclick="resetStrategyUI()">عودة</button>
+            `;
+        }
+
+        function closeStrategy() { document.getElementById('strategy-overlay').classList.add('hidden'); }
+
+        function startDuel(mode, count) {
+            let pool = [];
+            if(mode === 'history') pool = BEM_DATABASE.filter(q => q.subj === 'history');
+            else if(mode === 'geo') pool = BEM_DATABASE.filter(q => q.subj === 'geo');
+            else pool = [...BEM_DATABASE];
+
+            currentSet = pool.sort(() => 0.5 - Math.random()).slice(0, count);
+            index = 0; score = 0;
+            document.getElementById('penalty-bar').innerHTML = currentSet.map(() => '<div class="ball"></div>').join('');
+            document.getElementById('arena-overlay').classList.remove('hidden');
+            loadQ();
+        }
+
+        function loadQ() {
+            const q = currentSet[index];
+            document.getElementById('q-counter').innerText = `${index + 1} / ${currentSet.length}`;
+            document.getElementById('q-text').innerText = q.q;
+            const area = document.getElementById('answer-area');
+            area.innerHTML = '';
+
+            if(q.type === 'choice') {
+                q.o.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'opt-btn amiri';
+                    btn.innerText = opt;
+                    btn.onclick = () => handleResult(i === q.a);
+                    area.appendChild(btn);
+                });
+            } else {
+                area.innerHTML = `
+                    <input type="text" id="user-input" class="write-input" placeholder="..." autocomplete="off">
+                    <button class="confirm-btn" onclick="checkWriteAns()">تأكيد</button>
+                `;
+                document.getElementById('user-input').focus();
+            }
+        }
+
+        function checkWriteAns() {
+            const val = document.getElementById('user-input').value.trim();
+            handleResult(val === currentSet[index].a);
+        }
+
+        function handleResult(isCorrect) {
+            const balls = document.querySelectorAll('.ball');
+            if(isCorrect) { balls[index].classList.add('goal'); score++; }
+            else { balls[index].classList.add('miss'); }
+            setTimeout(() => {
+                index++;
+                if(index < currentSet.length) loadQ();
+                else { alert(`النتيجة: ${score} من ${currentSet.length}`); closeArena(); }
+            }, 400);
+        }
+
+        function closeArena() { document.getElementById('arena-overlay').classList.add('hidden'); }
+    </script>
+</body>
+</html>
